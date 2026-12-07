@@ -17,7 +17,7 @@ growth_tab AS (
     NPF_last_10_year,
     growth_3yr, 
     accelerative_growth_3yr, 
-    growth_3_yr_p_rank, 
+    growth_3yr_p_rank, 
     accelerative_growth_3yr_p_rank
   FROM
     staging_patent_clusters.growth
@@ -156,7 +156,7 @@ SELECT
   NPF_last_10_year,
   growth_3yr, 
   accelerative_growth_3yr, 
-  growth_3_yr_p_rank, 
+  growth_3yr_p_rank, 
   accelerative_growth_3yr_p_rank
   cluster_modularity,
   IF(industry_share IS NULL, 0, industry_share) AS industry_share,
