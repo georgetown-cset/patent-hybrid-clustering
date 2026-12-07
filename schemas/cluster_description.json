@@ -122,82 +122,28 @@
     "description": "Number of patent families in the cluster from the last 10 years."
     },
     {
+    "description": "Compound annual growth rate in the number of papers in a cluster in the last 3 years.",
     "mode": "NULLABLE",
-    "name": "year_n",
-    "type": "INTEGER",
-    "description": "Number of patent families in the cluster from the last year."
+    "name": "growth_3yr",
+    "type": "FLOAT"
+    },
+    {
+    "description": "Average accelerative growth in the number of papers in a cluster in the last 3 years.",
+    "mode": "NULLABLE",
+    "name": "accelerative_growth_3yr",
+    "type": "FLOAT"
     },
     {
     "mode": "NULLABLE",
-    "name": "year_n_1",
-    "type": "INTEGER",
-    "description": "Number of patent families in the cluster from year n to year n-1."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "year_n_2",
-    "type": "INTEGER",
-    "description": "Number of patent families in the cluster from year n-1 to year n-2."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "year_n_3",
-    "type": "INTEGER",
-    "description": "Number of patent families in the cluster from year n-2 to year n-3."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "year_n_4",
-    "type": "INTEGER",
-    "description": "Number of patent families in the cluster from year n-3 to year n-4."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "year_n_5",
-    "type": "INTEGER",
-    "description": "Number of patent families in the cluster from year n-4 to year n-5."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "share_growth_1_year",
+    "name": "growth_3_year_p_rank",
     "type": "FLOAT",
-    "description": "Share of growth in most recent year."
+    "description": "Percentile rank of the average growth rate in the share of papers in cluster in the last 3 years."
     },
     {
+    "description": "Percentile rank of the average accelerative growth in the number of papers in a cluster in the last 3 years.",
     "mode": "NULLABLE",
-    "name": "share_growth_3_year",
-    "type": "FLOAT",
-    "description": "Share of growth in 3 most recent years."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "share_growth_5_year",
-    "type": "FLOAT",
-    "description": "Share of growth in 5 most recent years."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "growth_1yr_p_rank",
-    "type": "FLOAT",
-    "description": "Cluster's growth percentile in 1 year."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "growth_3yr_p_rank",
-    "type": "FLOAT",
-    "description": "Cluster's growth percentile in 3 years."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "growth_5yr_p_rank",
-    "type": "FLOAT",
-    "description": "Cluster's growth percentile in 5 years."
-    },
-    {
-    "mode": "NULLABLE",
-    "name": "mean_growth_3_year_p_rank",
-    "type": "FLOAT",
-    "description": "Cluster's mean growth percentile in 3 years. This is the growth measure we are using in production; for more detail see documentation."
+    "name": "accelerative_growth_3yr_p_rank",
+    "type": "FLOAT"
     },
     {
     "mode": "NULLABLE",

@@ -235,7 +235,7 @@ meta AS (
     ROUND(100 * semiconductor_pred, 2) AS semiconductor_pred,
     ROUND(100 * biotech_pred, 2) AS biotech_pred,
     ROUND(age, 2) AS age,
-    ROUND(100 * mean_growth_3_year_p_rank, 2) AS mean_growth_3_year_p_rank,
+    ROUND(100 * growth_3_year_p_rank, 2) AS growth_3_year_p_rank,
     ROUND(100 * cross_filing_percentile, 2) AS cross_filing_percentile,
     ROUND(100 * industry_share, 2) AS industry_share,
     ROUND(100 * education_share, 2) AS education_share,
