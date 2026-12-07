@@ -8,12 +8,11 @@ clusters AS (
     staging_patent_clusters.cluster_assignment
 ),
 
-/* cluster-level age, growth and patent_vitality */
+/* cluster-level age growth */
 growth_tab AS (
   SELECT
     cluster_id,
     age,
-    patent_vit,
     NPF_all_years,
     NPF_last_10_year,
     growth_3yr, 
@@ -153,7 +152,6 @@ SELECT
   pred_biotech AS biotech_pred,
   cset_extracted_phrase,
   age,
-  patent_vit,
   NPF_all_years,
   NPF_last_10_year,
   growth_3yr, 

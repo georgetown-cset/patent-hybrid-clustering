@@ -105,12 +105,6 @@
     },
     {
     "mode": "NULLABLE",
-    "name": "patent_vit",
-    "type": "FLOAT",
-    "description": "Cluster vitality."
-    },
-    {
-    "mode": "NULLABLE",
     "name": "NPF_all_years",
     "type": "INTEGER",
     "description": "Total number of patent families in the cluster."
