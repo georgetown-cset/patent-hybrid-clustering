@@ -54,7 +54,7 @@ def get_clean_lines(f: typing.TextIO):
             yield line
 
 
-args = get_default_args(pocs=["Rebecca", "Katherine"])
+args = get_default_args(pocs=["Rebecca", "Katherine", "Haley"])
 args["retries"] = 1
 
 
@@ -62,7 +62,7 @@ with DAG(
     "patent_hybrid_clustering",
     default_args=args,
     description="Runs patent hybrid clustering",
-    schedule_interval=None,
+    schedule_interval=None
 ) as dag:
     production_dataset = "patent_clusters"
     tmp_dir = f"{production_dataset}/tmp"
@@ -799,6 +799,9 @@ with DAG(
                         "writeDisposition": "WRITE_TRUNCATE",
                     }
                 },
+                params={
+                    'stating_dataset'=staging_dataset
+                }
             )
             curr_downstream_query >> query
             curr_downstream_query = query
@@ -916,4 +919,4 @@ with DAG(
         trigger_dag_id="mop_bq_to_bq_metadata",
     )
 
-    success_alert >> trigger_mop
+    #success_alert >> trigger_mop

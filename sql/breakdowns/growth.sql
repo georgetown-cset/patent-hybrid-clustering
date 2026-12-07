@@ -18,9 +18,10 @@ family_counts AS (
     cluster_assignment.cluster_id,
     COUNT(DISTINCT family_id) OVER (PARTITION BY cluster_assignment.cluster_id) AS NPF_all_years,
     IF(patents_last_10_years.family_id IS NULL, 0, 1) AS last_ten_years
-  FROM staging_patent_clusters.cluster_assignment
-  LEFT JOIN staging_patent_clusters.patents_last_10_years USING (family_id)
+  FROM {{ params.staging_dataset }}.cluster_assignment
+  LEFT JOIN {{ params.staging_dataset }}.patents_last_10_years USING (family_id)
 ),
+-- indicators for when family was filed
 file_years AS (
   SELECT 
     family_id, 
@@ -38,6 +39,7 @@ file_years AS (
       (grant_date > DATETIME_SUB(CURRENT_DATE(), INTERVAL 1 YEAR), 1, 0) AS file_last_1
   FROM patent_dates
 ), 
+-- cluster sizes by year
 cluster_sizes AS (
   SELECT 
     cluster_id, 
@@ -55,6 +57,7 @@ cluster_sizes AS (
   GROUP BY 
     cluster_id, NPF_all_years
 ), 
+-- patents filed each year 
 marginal_increments AS (
   SELECT 
     cluster_id, 
