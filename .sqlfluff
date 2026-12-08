@@ -14,4 +14,4 @@ capitalisation_policy = upper
 extended_capitalisation_policy = upper
 
 [sqlfluff:templater:jinja:context]
-params = {"staging_dataset": "staging_patent_hybrid_clustering"}
+params = {"staging_dataset": "staging_map_of_patents"}
