@@ -799,7 +799,7 @@ with DAG(
                         "writeDisposition": "WRITE_TRUNCATE",
                     }
                 },
-                params={'staging_dataset': staging_dataset}
+                params={"staging_dataset": staging_dataset},
             )
             curr_downstream_query >> query
             curr_downstream_query = query
