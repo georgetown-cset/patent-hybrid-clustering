@@ -1,5 +1,5 @@
 WITH
--- get relevant dates for analysis 
+-- get relevant dates for analysis
 patent_dates AS (
   SELECT
     COALESCE(
@@ -32,7 +32,7 @@ file_years AS (
     family_id,
     age,
     grant_date,
-    -- patents filed within last 5 years 
+    -- patents filed within last 5 years
     IF(grant_date > DATETIME_SUB(CURRENT_DATE(), INTERVAL 5 YEAR), 1, 0) AS file_last_5,
     -- patents filed within last 4 years
     IF(grant_date > DATETIME_SUB(CURRENT_DATE(), INTERVAL 4 YEAR), 1, 0) AS file_last_4,
@@ -40,7 +40,7 @@ file_years AS (
     IF(grant_date > DATETIME_SUB(CURRENT_DATE(), INTERVAL 3 YEAR), 1, 0) AS file_last_3,
     -- patents filed within last 2 years
     IF(grant_date > DATETIME_SUB(CURRENT_DATE(), INTERVAL 2 YEAR), 1, 0) AS file_last_2,
-    -- patents filed within last year 
+    -- patents filed within last year
     IF(grant_date > DATETIME_SUB(CURRENT_DATE(), INTERVAL 1 YEAR), 1, 0) AS file_last_
   FROM patent_dates
   WHERE
