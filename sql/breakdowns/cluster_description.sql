@@ -8,30 +8,17 @@ clusters AS (
     staging_patent_clusters.cluster_assignment
 ),
 
-/* cluster-level age, growth and patent_vitality */
+/* cluster-level age growth */
 growth_tab AS (
   SELECT
     cluster_id,
     age,
-    patent_vit,
     NPF_all_years,
     NPF_last_10_year,
-    year_n,
-    year_n_1,
-    year_n_2,
-    year_n_3,
-    year_n_4,
-    year_n_5,
-    growth_1yr,
     growth_3yr,
-    growth_5yr,
-    share_growth_1yr,
-    share_growth_3yr,
-    share_growth_5yr,
-    growth_1yr_p_rank,
+    accelerative_growth_3yr,
     growth_3yr_p_rank,
-    growth_5yr_p_rank,
-    mean_growth_3_year_p_rank
+    accelerative_growth_3yr_p_rank
   FROM
     staging_patent_clusters.growth
 ),
@@ -135,7 +122,8 @@ top_phrase AS (
       staging_patent_clusters.phrases
     GROUP BY
       cluster_id,
-      cset_extracted_phrase )
+      cset_extracted_phrase
+  )
   WHERE
     phrase_rank < 6
   GROUP BY
@@ -143,8 +131,7 @@ top_phrase AS (
 ),
 
 cluster_mod AS (
-  SELECT
-    *
+  SELECT *
   FROM
     staging_patent_clusters.modularity
 )
@@ -165,25 +152,12 @@ SELECT
   pred_biotech AS biotech_pred,
   cset_extracted_phrase,
   age,
-  patent_vit,
   NPF_all_years,
   NPF_last_10_year,
-  year_n,
-  year_n_1,
-  year_n_2,
-  year_n_3,
-  year_n_4,
-  year_n_5,
-  growth_1yr,
   growth_3yr,
-  growth_5yr,
-  share_growth_1yr,
-  share_growth_3yr,
-  share_growth_5yr,
-  growth_1yr_p_rank,
+  accelerative_growth_3yr,
   growth_3yr_p_rank,
-  growth_5yr_p_rank,
-  mean_growth_3_year_p_rank,
+  accelerative_growth_3yr_p_rank,
   cluster_modularity,
   IF(industry_share IS NULL, 0, industry_share) AS industry_share,
   IF(education_share IS NULL, 0, education_share) AS education_share,
