@@ -79,9 +79,9 @@ marginal_increments AS (
 cumulative_totals AS (
   SELECT
     cluster_id,
-    NPF_all_years, 
-    NPF_last_10_year, 
-    age, 
+    NPF_all_years,
+    NPF_last_10_year,
+    age,
     patents_y1 + patents_y2 + patents_y3 + patents_y4 + patents_y5 AS total_patents_y1,
     patents_y2 + patents_y3 + patents_y4 + patents_y5 AS total_patents_y2,
     patents_y3 + patents_y4 + patents_y5 AS total_patents_y3,
@@ -127,9 +127,8 @@ growth_percentiles AS (
     PERCENT_RANK() OVER (ORDER BY accelerative_growth_3yr) AS accelerative_growth_3yr_p_rank
   FROM growth_measures
   INNER JOIN cumulative_totals
-    USING (cluster_id)\
+    USING (cluster_id)
 )
 
-SELECT
-  *
+SELECT *
 FROM growth_percentiles
