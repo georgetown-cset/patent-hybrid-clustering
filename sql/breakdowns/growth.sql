@@ -75,23 +75,13 @@ marginal_increments AS (
     cluster_id, NPF_all_years
 ),
 
--- marginal growth rate each year
-marginal_growth AS (
-  SELECT
-    cluster_id,
-    -- adds 1 to denominator to prevent 0 divison
-    -- adds k to the denominator, where k is a penalty for small clusters
-    -- k is set equal to our minimum cluster size (50)
-    (patents_y3 - patents_y4) / (patents_y4 + 1 + 50) AS marginal_growth_y3_to_y4,
-    (patents_y2 - patents_y3) / (patents_y3 + 1 + 50) AS marginal_growth_y2_to_y3,
-    (patents_y1 - patents_y2) / (patents_y2 + 1 + 50) AS marginal_growth_y1_to_y2
-  FROM marginal_increments
-),
-
 -- year totals
 cumulative_totals AS (
   SELECT
     cluster_id,
+    NPF_all_years, 
+    NPF_last_10_year, 
+    age, 
     patents_y1 + patents_y2 + patents_y3 + patents_y4 + patents_y5 AS total_patents_y1,
     patents_y2 + patents_y3 + patents_y4 + patents_y5 AS total_patents_y2,
     patents_y3 + patents_y4 + patents_y5 AS total_patents_y3,
@@ -100,15 +90,28 @@ cumulative_totals AS (
   FROM marginal_increments
 ),
 
+-- growth rate each year
+yearly_growth AS (
+  SELECT
+    cluster_id,
+    -- adds 1 to denominator to prevent 0 divison
+    -- adds k to the denominator, where k is a penalty for small clusters
+    -- k is set equal to our minimum cluster size (50)
+    (total_patents_y3 - total_patents_y4) / (total_patents_y4 + 1 + 50) AS growth_y3_to_y4,
+    (total_patents_y2 - total_patents_y3) / (total_patents_y3 + 1 + 50) AS growth_y2_to_y3,
+    (total_patents_y1 - total_patents_y2) / (total_patents_y2 + 1 + 50) AS growth_y1_to_y2
+  FROM cumulative_totals
+),
+
 -- calculate growth rate
 growth_measures AS (
   SELECT
     cluster_id,
     -- add 1 to prevent zero division
     (POWER((total_patents_y1 / (total_patents_y4 + 1)), (1 / 3)) - 1) AS growth_3yr,
-    (1 / 3) * (marginal_growth_y1_to_y2 + marginal_growth_y2_to_y3 + marginal_growth_y3_to_y4) AS accelerative_growth_3yr --noqa
+    (1 / 3) * (growth_y1_to_y2 + growth_y2_to_y3 + growth_y3_to_y4) AS accelerative_growth_3yr --noqa
   FROM cumulative_totals
-  INNER JOIN marginal_growth
+  INNER JOIN yearly_growth
     USING (cluster_id)
 ),
 
@@ -123,10 +126,8 @@ growth_percentiles AS (
     PERCENT_RANK() OVER (ORDER BY growth_3yr) AS growth_3yr_p_rank,
     PERCENT_RANK() OVER (ORDER BY accelerative_growth_3yr) AS accelerative_growth_3yr_p_rank
   FROM growth_measures
-  INNER JOIN marginal_growth
-    USING (cluster_id)
-  INNER JOIN marginal_increments
-    USING (cluster_id)
+  INNER JOIN cumulative_totals
+    USING (cluster_id)\
 )
 
 SELECT
