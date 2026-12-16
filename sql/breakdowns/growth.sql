@@ -5,7 +5,8 @@ patent_dates AS (
     COALESCE(
       family_id, "X-" || patent_id
     ) AS family_id,
-    DATETIME_ADD(MIN(grant_date), INTERVAL 150 DAY) AS grant_date,
+    -- add one year lag for data maturity 
+    DATETIME_ADD(MIN(grant_date), INTERVAL 365 DAY) AS grant_date,
     MAX(EXTRACT(YEAR FROM CURRENT_DATE()) - EXTRACT(YEAR FROM dates.first_priority_date)) AS age
   FROM
     unified_patents.dates
@@ -22,40 +23,44 @@ family_counts AS (
     cluster_assignment.cluster_id,
     COUNT(DISTINCT family_id) OVER (PARTITION BY cluster_assignment.cluster_id) AS NPF_all_years,
     IF(patents_last_10_years.family_id IS NULL, 0, 1) AS last_ten_years
-  FROM staging_patent_clusters.cluster_assignment
-  LEFT JOIN staging_patent_clusters.patents_last_10_years USING (family_id)
+  FROM {{ params.staging_dataset }}.cluster_assignment
+  LEFT JOIN {{ params.staging_dataset }}.patents_last_10_years USING (family_id)
 ),
 
-file_years AS (
+-- indicators for what year the patent was granted
+grant_years AS (
   SELECT
     family_id,
     age,
     grant_date,
+    -- granted in last year 
     IF(
-      grant_date > DATE_SUB(CURRENT_DATE(), INTERVAL 1 YEAR)
-      AND grant_date <= CURRENT_DATE(), 1, 0
+      grant_date > DATE_SUB(CURRENT_DATE(), INTERVAL 1 YEAR), 1, 0
     ) AS added_y0_to_y1,
+    -- granted between year 1 and year 2
     IF(
       grant_date > DATE_SUB(CURRENT_DATE(), INTERVAL 2 YEAR)
       AND grant_date <= DATE_SUB(CURRENT_DATE(), INTERVAL 1 YEAR), 1, 0
     ) AS added_y1_to_y2,
+    -- granted between year 2 and year 3 
     IF(
       grant_date > DATE_SUB(CURRENT_DATE(), INTERVAL 3 YEAR)
       AND grant_date <= DATE_SUB(CURRENT_DATE(), INTERVAL 2 YEAR), 1, 0
     ) AS added_y2_to_y3,
+    -- granted between year 3 and year 4
     IF(
       grant_date > DATE_SUB(CURRENT_DATE(), INTERVAL 4 YEAR)
       AND grant_date <= DATE_SUB(CURRENT_DATE(), INTERVAL 3 YEAR), 1, 0
     ) AS added_y3_to_y4,
+    -- granted between year 4 and year 5
     IF(
       grant_date > DATE_SUB(CURRENT_DATE(), INTERVAL 5 YEAR)
       AND grant_date <= DATE_SUB(CURRENT_DATE(), INTERVAL 4 YEAR), 1, 0
     ) AS added_y4_to_y5
   FROM patent_dates
-  WHERE
-    grant_date IS NOT NULL
 ),
 
+-- total number granted in each year 
 marginal_increments AS (
   SELECT
     cluster_id,
@@ -69,13 +74,13 @@ marginal_increments AS (
     SUM(COALESCE(added_y3_to_y4, 0)) AS patents_y4,  -- 3-4 years ago
     SUM(COALESCE(added_y4_to_y5, 0)) AS patents_y5  -- cumulative, last 5 years
   FROM family_counts
-  LEFT JOIN file_years
+  LEFT JOIN grant_years
     USING (family_id)
   GROUP BY
     cluster_id, NPF_all_years
 ),
 
--- year totals
+-- cumulative totals 
 cumulative_totals AS (
   SELECT
     cluster_id,
@@ -115,6 +120,7 @@ growth_measures AS (
     USING (cluster_id)
 ),
 
+-- convert growth rates to percentiles
 growth_percentiles AS (
   SELECT
     cluster_id,
