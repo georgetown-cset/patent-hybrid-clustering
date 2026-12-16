@@ -129,7 +129,7 @@
     },
     {
     "mode": "NULLABLE",
-    "name": "growth_3_year_p_rank",
+    "name": "growth_3yr_p_rank",
     "type": "FLOAT",
     "description": "Percentile rank of the average growth rate in the share of papers in cluster in the last 3 years."
     },
