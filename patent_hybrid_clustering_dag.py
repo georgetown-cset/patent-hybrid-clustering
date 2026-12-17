@@ -54,7 +54,7 @@ def get_clean_lines(f: typing.TextIO):
             yield line
 
 
-args = get_default_args(pocs=["Rebecca", "Katherine"])
+args = get_default_args(pocs=["Rebecca", "Katherine", "Haley"])
 args["retries"] = 1
 
 
@@ -799,6 +799,7 @@ with DAG(
                         "writeDisposition": "WRITE_TRUNCATE",
                     }
                 },
+                params={"staging_dataset": staging_dataset},
             )
             curr_downstream_query >> query
             curr_downstream_query = query
